@@ -25,7 +25,9 @@ services:
     runtime: docker
     dockerfilePath: ./Dockerfile
     dockerContext: .
-    plan: 1c-2g
+    # Smallest paid instance (0.5 CPU, 512 MB, about $7/month): plenty for the Rust API at launch.
+    # Raise to 1c-2g (about $25) when traffic grows; no redeploy needed.
+    plan: 0.5c-512mb
     region: oregon
     # Single instance: rate limits and the x402 facilitator's settlement queue are per process.
     numInstances: 1
@@ -142,9 +144,10 @@ services:
       - fromGroup: orvyn-shared
 
   # Orvyn Worlds (orvyn-worlds) at worlds.orvyn.cash: streams dream worlds to players over a
-  # WebSocket. This service runs the built-in Orvyn Dream on CPU. GPU world models (YUME,
-  # HY-WorldPlay) need a GPU host outside the EU, the UK and South Korea (their licence): run the
-  # same image there with WORLDS_MODELS_FILE and point ORVYN_WORLDS_URL at it instead.
+  # WebSocket. This service runs the built-in Orvyn Dream on CPU, on the smallest paid instance
+  # (about $7/month: one world at a time). GPU world models (YUME, HY-WorldPlay) need a GPU host
+  # outside the EU, the UK and South Korea (their licence): run the same image there with
+  # WORLDS_MODELS_FILE and point ORVYN_WORLDS_URL at it instead.
   - type: web
     name: orvyn-worlds
     repo: https://github.com/OrvynOS/Worlds
@@ -170,7 +173,9 @@ services:
 
 databases:
   - name: orvyn-db
-    plan: 0.5c-1g
+    # Smallest paid Postgres (256 MB, about $6/month; the free tier expires). Raise to 0.5c-1g
+    # (about $19) as data grows.
+    plan: 0.1c-256mb
     region: oregon
     databaseName: orvyn
     postgresMajorVersion: "17"
