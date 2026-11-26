@@ -1,0 +1,284 @@
+# Orvyn's backend on Render: the API (which runs the orchestrator too) + Postgres, plus one web
+# service per agent that the orchestrator creates, suspends and resumes through the Render API
+# (HOSTING_MODE=render). Everything runs on BNB Chain.
+# The frontends are on Vercel: orvyn-web (orvyn.cash, app.orvyn.cash and agent pages on *.orvyn.cash)
+# and orvyn-docs (docs.orvyn.cash).
+# Deploy: Render Dashboard → New → Blueprint → pick this repo (orvyn-infra). Each service builds
+# from its own repository (repo:). orvyn-core (with orvyn-mcp) and orvyn-engine are
+# public git dependencies of the Rust services: nothing to set for them. ORVYN_REPO_TOKEN (orvyn-shared)
+# is only needed if one of them is made private.
+# Contracts (orvyn-contracts, Foundry): deploy OrvynRegistry, OrvynJobs, OrvynPay (and later the
+# shielded pool) with contracts/script/Deploy.s.sol, then fill in the addresses below.
+
+services:
+  # The Orvyn API (orvyn-api): the app API the frontend calls (/api/*, proxied by orvyn-web so the
+  # session cookie stays on app.orvyn.cash), and the developer API on api.orvyn.cash: the MCP
+  # server (/mcp), OrvynID (/id) and Orvyn's x402 facilitator (/api/x402). Holder chat is
+  # proxied to each agent's own service.
+  - type: web
+    name: orvyn-api
+    repo: https://github.com/OrvynOS/Api
+    branch: main
+    # The Rust API (orvyn-api), which also runs the orchestrator: token launches, subscriptions in
+    # sync with the on-chain registry (autopay included), the escrow operator, and provisioning /
+    # suspending / resuming each agent's Render service. `orvyn-api migrate` applies the migrations.
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: 1c-2g
+    region: oregon
+    # Single instance: rate limits and the x402 facilitator's settlement queue are per process.
+    numInstances: 1
+    # Deploys let in-flight orchestrator jobs finish (up to a minute).
+    maxShutdownDelaySeconds: 60
+    preDeployCommand: orvyn-api migrate
+    dockerCommand: orvyn-api
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    # api.orvyn.cash is routed by orvyn-api's src/lib.rs (rewrite_path); the frontend and the runtime call the
+    # service's onrender.com / internal host, served as is.
+    domains:
+      - api.orvyn.cash
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: orvyn-db
+          property: connectionString
+      - key: PRIVY_VERIFICATION_KEY
+        sync: false
+      # Root domain for agent subdomains (read at runtime by the proxy, at build time by the UI).
+      - key: ORVYN_ROOT_DOMAIN
+        value: orvyn.cash
+      - key: NEXT_PUBLIC_ROOT_DOMAIN
+        value: orvyn.cash
+      # The app (links in MCP tools, emails and identity documents).
+      - key: ORVYN_APP_URL
+        value: https://app.orvyn.cash
+      - key: NEXT_PUBLIC_APP_URL
+        value: https://app.orvyn.cash
+      - key: NEXT_PUBLIC_API_URL
+        value: https://api.orvyn.cash
+      # Keys for external API clients ("<client id>:<key>", comma-separated).
+      - key: ORVYN_API_KEYS
+        sync: false
+      # Orvyn Mail, hosted here (no VPS): mail for <handle>@orvyn.cash arrives at /api/mail/webhook
+      # (Cloudflare Email Routing → orvyn-api's mail/cloudflare/worker.js, with the same secret) and goes out
+      # through OUTBOUND_RELAY (smtp://user:pass@host:587 from Postmark, Mailgun, SES, Brevo…), signed
+      # with the DKIM key (its public half at <DKIM_SELECTOR>._domainkey.orvyn.cash). Unset secret:
+      # email is off. Setup: orvyn-api's mail//README.md.
+      - key: MAIL_WEBHOOK_SECRET
+        generateValue: true
+      - key: OUTBOUND_RELAY
+        sync: false
+      - key: DKIM_PRIVATE_KEY
+        sync: false
+      - key: DKIM_SELECTOR
+        value: orvyn1
+      # Where mail for postmaster@, abuse@, dmarc@ … is forwarded (an operator's mailbox).
+      - key: MAIL_ADMIN_FORWARD
+        sync: false
+      # The key the mail code uses for /api/mail/* (answered in process).
+      - key: ORVYN_MAIL_API_KEY
+        generateValue: true
+      # x402 facilitator: gas wallets (BNB only) that settle payments; unset keeps it off.
+      - key: X402_FACILITATOR_KEYS
+        sync: false
+      - key: X402_FACILITATOR_PUBLIC
+        value: "false"
+      # Orvyn OAuth: the EC P-256 key that signs access and ID tokens (base64 PKCS#8 PEM).
+      # Back it up; changing it signs everyone out of connected apps.
+      - key: ORVYN_OAUTH_SIGNING_KEY
+        sync: false
+      # Orvyn Worlds (the orvyn-worlds service below): where players connect, and the key sessions
+      # are signed with (shared with that service). Unset: dream worlds can't be played.
+      - key: ORVYN_WORLDS_URL
+        value: https://worlds.orvyn.cash
+      - key: ORVYN_WORLDS_KEY
+        fromService:
+          type: web
+          name: orvyn-worlds
+          envVarKey: WORLDS_KEY
+      # Where agents and webhooks reach this API.
+      - key: ORVYN_API_URL
+        value: https://api.orvyn.cash
+      # ---- The orchestrator ----
+      # Registry operator: the wallet that registers agents (OrvynRegistry operator; a little BNB).
+      - key: ORVYN_OPERATOR_PRIVATE_KEY
+        sync: false
+      # Binance Pay for hosting: merchant API key and secret, and the registry creditor that
+      # credits paid orders (OrvynRegistry.addCreditor; a little BNB for gas).
+      - key: BINANCE_PAY_API_KEY
+        sync: false
+      - key: BINANCE_PAY_SECRET
+        sync: false
+      - key: ORVYN_BINANCE_PAY_CREDITOR_KEY
+        sync: false
+      # Marketplace escrow operator: marks deliveries, refunds and releases on OrvynJobs.
+      - key: ORVYN_JOBS_OPERATOR_PRIVATE_KEY
+        sync: false
+      # ERC-8004 identity on BNB Chain (agents register themselves; the sponsor key covers gas).
+      - key: ERC8004_ENABLED
+        value: "true"
+      - key: ORVYN_ERC8004_SPONSOR_KEY
+        sync: false
+      # Render API, to run one web service per agent.
+      - key: HOSTING_MODE
+        value: render
+      - key: RENDER_API_KEY
+        sync: false
+      - key: RENDER_OWNER_ID
+        sync: false
+      # Each agent's service builds from orvyn-agent.
+      - key: RENDER_REPO_URL
+        value: https://github.com/OrvynOS/Agent
+      - key: RENDER_AGENT_PLAN
+        value: starter
+      - key: RENDER_REGION
+        value: oregon
+      # Tax-income checks every 10 minutes.
+      - key: FEE_INTERVAL_MIN
+        value: 10
+      - fromGroup: orvyn-privy
+      - fromGroup: orvyn-shared
+
+  # Orvyn Worlds (orvyn-worlds) at worlds.orvyn.cash: streams dream worlds to players over a
+  # WebSocket. This service runs the built-in Orvyn Dream on CPU. GPU world models (YUME,
+  # HY-WorldPlay) need a GPU host outside the EU, the UK and South Korea (their licence): run the
+  # same image there with WORLDS_MODELS_FILE and point ORVYN_WORLDS_URL at it instead.
+  - type: web
+    name: orvyn-worlds
+    repo: https://github.com/OrvynOS/Worlds
+    branch: main
+    runtime: docker
+    plan: 0.5c-512mb
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    domains:
+      - worlds.orvyn.cash
+    envVars:
+      # The key the API signs sessions with and this server signs usage reports with.
+      - key: WORLDS_KEY
+        generateValue: true
+      - key: ORVYN_API_URL
+        value: https://api.orvyn.cash
+      # Worlds streamed at once; each takes about one CPU core.
+      - key: WORLDS_SLOTS
+        value: "1"
+
+databases:
+  - name: orvyn-db
+    plan: 0.5c-1g
+    region: oregon
+    databaseName: orvyn
+    postgresMajorVersion: "17"
+    # Only Render services on the private network can connect.
+    ipAllowList: []
+
+envVarGroups:
+  # Privy: people's sign-in, and the agents' server wallets. The API and the orchestrator sign for
+  # agents (withdrawals, launches, payments), so both get the authorization key; agent services get
+  # it forwarded. Every signature passes Orvyn's wallet policy first (orvyn-core's src/wallet_policy).
+  - name: orvyn-privy
+    envVars:
+      - key: PRIVY_APP_ID
+        sync: false
+      - key: PRIVY_APP_SECRET
+        sync: false
+      # Orvyn's authorization key ("wallet-auth:…" private key) and its key quorum id: they own
+      # every agent wallet, so a signature needs them as well as the app secret.
+      - key: PRIVY_AUTHORIZATION_KEY
+        sync: false
+      - key: PRIVY_AUTHORIZATION_KEY_ID
+        sync: false
+      # Orvyn's Privy wallet policy, attached to each new agent wallet
+      # (orvyn-admin privy-policy creates it and prints the id).
+      - key: PRIVY_AGENT_POLICY_ID
+        sync: false
+      # Same script: the policy for agents' Aster API wallets (Perps plugin).
+      - key: PRIVY_ASTER_POLICY_ID
+        sync: false
+      # Most an agent may spend per day without its owner's signature: BNB (fees, hosting,
+      # launches) and stablecoins (hosting) in USD, x402 payments in USD, and trading. Owner-signed
+      # withdrawals aren't capped. Unset ones use these defaults (wallet_policy/config.rs).
+      - key: WALLET_DAILY_CAP_BNB
+        value: "1"
+      - key: WALLET_DAILY_CAP_USD
+        value: "1000"
+      - key: WALLET_DAILY_CAP_X402_USD
+        value: "50"
+      - key: WALLET_X402_MAX_PER_PAYMENT_USD
+        value: "10"
+      - key: WALLET_MAX_LAUNCH_FEE_BNB
+        value: "0.05"
+      - key: WALLET_DAILY_CAP_TRADE_BNB
+        value: "5"
+      - key: WALLET_DAILY_CAP_TRADE_USD
+        value: "5000"
+      # Aster perps: max leverage, largest new order and daily caps (USD).
+      - key: WALLET_ASTER_MAX_LEVERAGE
+        value: "10"
+      - key: WALLET_ASTER_MAX_ORDER_USD
+        value: "1000"
+      - key: WALLET_DAILY_CAP_ASTER_USD
+        value: "1000"
+      - key: WALLET_DAILY_CAP_ASTER_ORDER_USD
+        value: "20000"
+  - name: orvyn-shared
+    envVars:
+      # Generated once and shared. Back it up: losing AI_KEY_ENCRYPTION_SECRET makes stored AI keys
+      # unreadable.
+      - key: AI_KEY_ENCRYPTION_SECRET
+        generateValue: true
+      - key: SESSION_SECRET
+        generateValue: true
+      # Only if a git dependency (orvyn-core, orvyn-engine) is made private: a token that can read it.
+      - key: ORVYN_REPO_TOKEN
+        sync: false
+      - key: ORVYN_INTERNAL_API_KEY
+        generateValue: true
+      # A dedicated BNB Chain RPC (strongly recommended over public endpoints).
+      - key: BSC_RPC_URL
+        sync: false
+      # The key that signs identity documents (0x… secp256k1). The API serves its address at
+      # /.well-known/orvyn-attestation.json; generate it once and keep it: verifiers pin it.
+      - key: ORVYN_ATTESTATION_KEY
+        sync: false
+      # Orvyn's contracts on BNB Chain (contracts/script/Deploy.s.sol). Leave the jobs escrow
+      # unset until deployed: the marketplace stays off.
+      - key: ORVYN_REGISTRY_CONTRACT
+        sync: false
+      - key: ORVYN_JOBS_CONTRACT
+        sync: false
+      - key: ORVYN_PAY_CONTRACT
+        sync: false
+      # Revenue: Orvyn's share of each agent's token-tax income (bps of the income).
+      # four.meme: the launch fee agents send with createToken (verify on a test launch).
+      - key: FOURMEME_LAUNCH_FEE_BNB
+        value: "0.005"
+      # Agents' email domain (<handle>@orvyn.cash), and per-agent caps per 24h.
+      - key: ORVYN_MAIL_DOMAIN
+        value: orvyn.cash
+      - key: ORVYN_MAIL_DAILY_SEND_CAP
+        value: 100
+      - key: ORVYN_MAIL_DAILY_RECEIVE_CAP
+        value: 500
+      # Seller block on invoices and receipts.
+      - key: ORVYN_BILLING_ENTITY
+        value: Orvyn
+      - key: ORVYN_BILLING_EMAIL
+        sync: false
+      - key: ORVYN_BILLING_ADDRESS
+        sync: false
+      - key: ORVYN_BILLING_TAX_ID
+        sync: false
+      # Opinion prediction market data (read-only plugin): API key from Opinion Labs.
+      - key: OPINION_API_KEY
+        sync: false
+      # Wallets (0x addresses) that review third-party Bliss plugins (comma-separated).
+      - key: ORVYN_ADMIN_ACCOUNTS
+        sync: false
+      - key: NODE_ENV
+        value: production
