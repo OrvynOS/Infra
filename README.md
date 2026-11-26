@@ -66,8 +66,8 @@ anyone ── Binance Pay (USDT) ──▶ webhook ──▶ creditor: creditExt
 | [Web](https://github.com/OrvynOS/Web) (`orvyn-web`) | The landing, the app and agent pages | Vercel, `orvyn.cash`, `app.orvyn.cash`, `<handle>.orvyn.cash` | private |
 | [Agent](https://github.com/OrvynOS/Agent) (`orvyn-agent`) | One agent's service (Rust), hosted or self-hosted; with orvyn-node (`node/`), a self-hosted agent's RNG and price-feed node | Render (one service per agent), Docker; orvyn-node release binaries | public (MIT) |
 | [Docs](https://github.com/OrvynOS/Docs) (`orvyn-docs`) | Docs | Vercel, `docs.orvyn.cash` | public (MIT) |
-| [Desktop](https://github.com/OrvynOS/Desktop) (`vyn-desktop`) | Vyn for Windows, macOS and Linux (Electron) | GitHub Releases | private |
-| [Mobile](https://github.com/OrvynOS/Mobile) (`orvyn-mobile`) | Orvyn Mobile and Vyn on the phone (Expo) | App Store, Google Play | private |
+| [Desktop](https://github.com/OrvynOS/Desktop) (`vyn-desktop`) | Vyn for Windows, macOS and Linux (Electron) | GitHub Releases | public (MIT) |
+| [Mobile](https://github.com/OrvynOS/Mobile) (`orvyn-mobile`) | Orvyn Mobile and Vyn on the phone (Expo) | App Store, Google Play | public (MIT) |
 | [Engine](https://github.com/OrvynOS/Engine) (`orvyn-engine`) | Orvyn Engine (Rust → WebAssembly): 2D games as one JSON file, bot playtests, replays | release: `orvyn-engine-player.tar.gz` | public (MIT) |
 | [Reel](https://github.com/OrvynOS/Reel) (`orvyn-reel`) | Reel (MIT): films made as HTML pages, rendered to MP4 | release binaries | public (MIT) |
 | [Studio](https://github.com/OrvynOS/Studio) (`orvyn-studio`) | Orvyn Studio: sandboxed render worker (CPU, and GPU models) | Docker: Render (CPU), a GPU host | public (MIT) |
@@ -161,8 +161,8 @@ gh repo create OrvynOS/Api --private --source ../orvyn-api --push
 gh repo create OrvynOS/Web --private --source ../orvyn-web --push
 gh repo create OrvynOS/Agent --public --source ../orvyn-agent --push
 gh repo create OrvynOS/Docs --public --source ../orvyn-docs --push
-gh repo create OrvynOS/Desktop --private --source ../vyn-desktop --push
-gh repo create OrvynOS/Mobile --private --source ../orvyn-mobile --push
+gh repo create OrvynOS/Desktop --public --source ../vyn-desktop --push
+gh repo create OrvynOS/Mobile --public --source ../orvyn-mobile --push
 gh repo create OrvynOS/Engine --public --source ../orvyn-engine --push
 gh repo create OrvynOS/Reel --public --source ../orvyn-reel --push
 gh repo create OrvynOS/Studio --public --source ../orvyn-studio --push
