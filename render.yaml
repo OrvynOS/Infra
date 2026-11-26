@@ -193,6 +193,10 @@ services:
         value: production
       - key: ORVYN_API_ORIGIN
         value: https://api.orvyn.cash
+      # The app and agent pages are open. "on" shows a maintenance notice there (503) and keeps
+      # the landing up; unset means on (src/lib/maintenance.ts).
+      - key: ORVYN_MAINTENANCE
+        value: "off"
       # Email, X and Google sign-in (Privy). Unset: sign-in is with a wallet only.
       - key: NEXT_PUBLIC_PRIVY_APP_ID
         sync: false
