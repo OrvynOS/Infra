@@ -321,6 +321,14 @@ envVarGroups:
         sync: false
       - key: ORVYN_BILLING_TAX_ID
         sync: false
+      # Orvyn models (Orvyn Chat, /v1/chat/completions, agents on the "orvyn" provider). The upstream
+      # multi-model key stays on the server; deposits go to ORVYN_CREDITS_ADDRESS (BNB, USDT, USDC).
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: ORVYN_CREDITS_ADDRESS
+        sync: false
+      - key: ORVYN_INFERENCE_MARKUP
+        value: "1.2"
       # Opinion prediction market data (read-only plugin): API key from Opinion Labs.
       - key: OPINION_API_KEY
         sync: false
