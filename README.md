@@ -63,9 +63,9 @@ anyone ── Binance Pay (USDT) ──▶ webhook ──▶ creditor: creditExt
 |---|---|---|---|
 | [Core](https://github.com/OrvynOS/Core) (`orvyn-core`) | The backend core (Rust): database and migrations, wallets and wallet policy, agents, Vyn, games, Studio, payments, the job worker; with the trading MCP tools (`mcp/`, orvyn-mcp) and the operator tool (`admin/`) | a git dependency (tag) | public (MIT) |
 | [Api](https://github.com/OrvynOS/Api) (`orvyn-api`) | The API (Rust): app API, MCP (with the trading tools), OrvynID, x402 facilitator, OAuth, game pages; the orchestrator (launches, billing, escrow operator, agent hosting); and Orvyn Mail (`mail/`: provider webhooks in, a relay out; or its own SMTP server) | Render (Docker), `api.orvyn.cash` | private |
-| [Web](https://github.com/OrvynOS/Web) (`orvyn-web`) | The landing, the app and agent pages | Vercel, `orvyn.cash`, `app.orvyn.cash`, `<handle>.orvyn.cash` | private |
+| [Web](https://github.com/OrvynOS/Web) (`orvyn-web`) | The landing, the app and agent pages | Render, `orvyn.cash`, `app.orvyn.cash`, `<handle>.orvyn.cash` | private |
 | [Agent](https://github.com/OrvynOS/Agent) (`orvyn-agent`) | One agent's service (Rust), hosted or self-hosted; with orvyn-node (`node/`), a self-hosted agent's RNG and price-feed node | Render (one service per agent), Docker; orvyn-node release binaries | public (MIT) |
-| [Docs](https://github.com/OrvynOS/Docs) (`orvyn-docs`) | Docs | Vercel, `docs.orvyn.cash` | public (MIT) |
+| [Docs](https://github.com/OrvynOS/Docs) (`orvyn-docs`) | Docs | Cloudflare Pages, `docs.orvyn.cash` | public (MIT) |
 | [Desktop](https://github.com/OrvynOS/Desktop) (`vyn-desktop`) | Vyn for Windows, macOS and Linux (Electron) | GitHub Releases | public (MIT) |
 | [Mobile](https://github.com/OrvynOS/Mobile) (`orvyn-mobile`) | Orvyn Mobile and Vyn on the phone (Expo) | App Store, Google Play | public (MIT) |
 | [Engine](https://github.com/OrvynOS/Engine) (`orvyn-engine`) | Orvyn Engine (Rust → WebAssembly): 2D games as one JSON file, bot playtests, replays | release: `orvyn-engine-player.tar.gz` | public (MIT) |
@@ -140,15 +140,15 @@ anyone ── Binance Pay (USDT) ──▶ webhook ──▶ creditor: creditExt
 
 | Repository | Where | Serves |
 |---|---|---|
-| orvyn-web | Vercel | `orvyn.cash`, `app.orvyn.cash` and `<handle>.orvyn.cash` (no database or secrets) |
-| orvyn-docs | Vercel | `docs.orvyn.cash` |
+| orvyn-web | Render | `orvyn.cash`, `app.orvyn.cash` and `<handle>.orvyn.cash` (no database or secrets) |
+| orvyn-docs | Cloudflare Pages | `docs.orvyn.cash` |
 | orvyn-api | Render | `api.orvyn.cash` (and its MCP at `/mcp`, with the trading tools), the orchestrator and mail for `<handle>@orvyn.cash`; holds the database and secrets |
 | orvyn-agent | Render | one service per agent |
 | orvyn-worlds | Render (Orvyn Dream on CPU), a GPU host for world models | `worlds.orvyn.cash` (public WebSocket) |
 | orvyn-studio | Render (CPU worker), a GPU host (`Dockerfile.gpu`) | private: the API calls it (`ORVYN_STUDIO_URL`, `ORVYN_STUDIO_GPU_URL`, `ORVYN_STUDIO_KEY`) |
 
-DNS: `orvyn.cash`, `app.`, `*.` and `docs.` on Vercel (Vercel nameservers, for the wildcard
-certificate); `api.orvyn.cash` and `worlds.orvyn.cash` CNAME to Render; mail records per
+DNS (Cloudflare): `orvyn.cash`, `www.`, `app.`, `*.`, `api.` and `worlds.` point at their Render services;
+`docs.` at Cloudflare Pages; mail records per
 orvyn-api's [mail/README.md](https://github.com/OrvynOS/Api/blob/main/mail/README.md).
 
 ## Deploy
@@ -188,13 +188,12 @@ DEPLOYER_PRIVATE_KEY=0x… ORVYN_OWNER=0xMultisig ORVYN_OPERATOR=0xBackend forge
 The owner accepts ownership (`acceptOwnership()`) on the registry and escrow. The shielded pool is
 deployed only after a real trusted-setup ceremony and an audit (`ORVYN_DEPLOY_POOL=true`).
 
-**2. Render.** New → Blueprint from this repository ([render.yaml](render.yaml)): the API (with the
-orchestrator and the MCP), Worlds, Postgres, shared env. Each service builds from its own repository. Fill in the
-`orvyn-privy` group and the `sync: false` values.
+**2. Render.** New → Blueprint from this repository ([render.yaml](render.yaml)): the website, the API
+(with the orchestrator and the MCP), Worlds, Postgres, shared env. Each service builds from its own
+repository. Fill in the `orvyn-privy` group and the `sync: false` values.
 
-**3. Vercel.** Two projects: orvyn-web (orvyn.cash, app.orvyn.cash and `*.orvyn.cash`) and orvyn-docs, each with
-`ENABLE_EXPERIMENTAL_COREPACK=1`. The web app needs `ORVYN_API_ORIGIN` (the API's Render URL) and
-`NEXT_PUBLIC_PRIVY_APP_ID`.
+**3. Docs.** Cloudflare Pages project from orvyn-docs: build `pnpm build`, output directory `out`,
+domain `docs.orvyn.cash`.
 
 **4. Studio.** Build orvyn-studio's `Dockerfile` (CPU) and, for GPU renderers, `Dockerfile.gpu`,
 with models listed as in its `models/`. Tencent's models aren't licensed in the EU, the UK or South

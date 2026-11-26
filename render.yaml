@@ -1,8 +1,7 @@
-# Orvyn's backend on Render: the API (which runs the orchestrator too) + Postgres, plus one web
-# service per agent that the orchestrator creates, suspends and resumes through the Render API
-# (HOSTING_MODE=render). Everything runs on BNB Chain.
-# The frontends are on Vercel: orvyn-web (orvyn.cash, app.orvyn.cash and agent pages on *.orvyn.cash)
-# and orvyn-docs (docs.orvyn.cash).
+# Orvyn on Render: the website (orvyn.cash, app.orvyn.cash), the API (which runs the orchestrator
+# too) + Postgres, Orvyn Worlds, plus one web service per agent that the orchestrator creates,
+# suspends and resumes through the Render API (HOSTING_MODE=render). Everything runs on BNB Chain.
+# The docs (orvyn-docs, docs.orvyn.cash) are a static site on Cloudflare Pages.
 # Deploy: Render Dashboard → New → Blueprint → pick this repo (orvyn-infra). Each service builds
 # from its own repository (repo:). orvyn-core (with orvyn-mcp) and orvyn-engine are
 # public git dependencies of the Rust services: nothing to set for them. ORVYN_REPO_TOKEN (orvyn-shared)
@@ -170,6 +169,33 @@ services:
       # Worlds streamed at once; each takes about one CPU core.
       - key: WORLDS_SLOTS
         value: "1"
+
+  # The website (orvyn-web, Next.js): the landing on orvyn.cash, the app on app.orvyn.cash and every
+  # agent's page on <handle>.orvyn.cash. No database or secrets: everything comes from the API
+  # (api.orvyn.cash). src/proxy.ts routes by host; Render's own *.onrender.com host serves the app.
+  - type: web
+    name: orvyn-web
+    repo: https://github.com/OrvynOS/Web
+    branch: main
+    runtime: node
+    plan: 0.5c-512mb
+    region: oregon
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm build
+    startCommand: pnpm start
+    healthCheckPath: /robots.txt
+    autoDeployTrigger: commit
+    domains:
+      - orvyn.cash
+      - www.orvyn.cash
+      - app.orvyn.cash
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ORVYN_API_ORIGIN
+        value: https://api.orvyn.cash
+      # Email, X and Google sign-in (Privy). Unset: sign-in is with a wallet only.
+      - key: NEXT_PUBLIC_PRIVY_APP_ID
+        sync: false
 
 databases:
   - name: orvyn-db
