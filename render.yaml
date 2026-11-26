@@ -1,7 +1,7 @@
 # Orvyn on Render: the website (orvyn.cash, app.orvyn.cash), the API (which runs the orchestrator
 # too) + Postgres, Orvyn Worlds, plus one web service per agent that the orchestrator creates,
 # suspends and resumes through the Render API (HOSTING_MODE=render). Everything runs on BNB Chain.
-# The docs (orvyn-docs, docs.orvyn.cash) are a static site on Cloudflare Pages.
+# The docs (orvyn-docs, docs.orvyn.cash) are a free static site, also here.
 # Deploy: Render Dashboard → New → Blueprint → pick this repo (orvyn-infra). Each service builds
 # from its own repository (repo:). orvyn-core (with orvyn-mcp) and orvyn-engine are
 # public git dependencies of the Rust services: nothing to set for them. ORVYN_REPO_TOKEN (orvyn-shared)
@@ -200,6 +200,18 @@ services:
       # Email, X and Google sign-in (Privy). Unset: sign-in is with a wallet only.
       - key: NEXT_PUBLIC_PRIVY_APP_ID
         sync: false
+
+  # The docs (apps/docs) at docs.orvyn.cash: a static export (out/), served free as a static site.
+  - type: web
+    name: orvyn-docs
+    repo: https://github.com/OrvynOS/Docs
+    branch: main
+    runtime: static
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm build
+    staticPublishPath: ./out
+    autoDeployTrigger: commit
+    domains:
+      - docs.orvyn.cash
 
 databases:
   - name: orvyn-db
