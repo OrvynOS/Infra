@@ -117,6 +117,9 @@ services:
       # Marketplace escrow operator: marks deliveries, refunds and releases on OrvynJobs.
       - key: ORVYN_JOBS_OPERATOR_PRIVATE_KEY
         sync: false
+      # Orvyn RNG relayer: commits beacon rounds and fulfils requests (OrvynRNG committer; a little BNB).
+      - key: ORVYN_RNG_RELAYER_KEY
+        sync: false
       # ERC-8004 identity on BNB Chain (agents register themselves; the sponsor key covers gas).
       - key: ERC8004_ENABLED
         value: "true"
@@ -303,6 +306,11 @@ envVarGroups:
       - key: ORVYN_JOBS_CONTRACT
         sync: false
       - key: ORVYN_PAY_CONTRACT
+        sync: false
+      # Orvyn RNG and price feeds (contracts/script/DeployRNG.s.sol).
+      - key: ORVYN_RNG_CONTRACT
+        sync: false
+      - key: ORVYN_PRICE_FEED_CONTRACT
         sync: false
       # Revenue: Orvyn's share of each agent's token-tax income (bps of the income).
       # four.meme: the launch fee agents send with createToken (verify on a test launch).
