@@ -307,6 +307,9 @@ envVarGroups:
         sync: false
       - key: ORVYN_PAY_CONTRACT
         sync: false
+      # $ORVYN, once it launches: paying with it costs 2.5% less (credits and hosting). Unset: off.
+      - key: ORVYN_TOKEN_CONTRACT
+        sync: false
       # Orvyn RNG and price feeds (contracts/script/DeployRNG.s.sol).
       - key: ORVYN_RNG_CONTRACT
         sync: false
