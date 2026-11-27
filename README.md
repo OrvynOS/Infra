@@ -79,13 +79,13 @@ How they depend on each other:
 
 - **orvyn-core** (Rust) is a git dependency of orvyn-api and orvyn-agent (orvyn-api also uses its
   `orvyn-mcp` crate)
-  (`tag = "v0.7.0"` in their Cargo.toml). A schema change is a new migration in orvyn-core, a new
+  (`tag = "v0.8.0"` in their Cargo.toml). A schema change is a new migration in orvyn-core, a new
   tag (`v0.x.y`), then the new tag in each service. orvyn-api runs the migrations on deploy
   (`orvyn-api migrate`). orvyn-web only talks to the API.
 - **orvyn-engine** is a git dependency of orvyn-core (games are checked natively) and releases
   `orvyn-engine-player.tar.gz` (the WebAssembly engine and the player). orvyn-api and orvyn-studio
   build the player in their Docker images (`ENGINE_REF`), and Vyn bundles it.
-- **orvyn-reel** is a git dependency of orvyn-studio (`tag = "v0.7.0"` in its Cargo.toml).
+- **orvyn-reel** is a git dependency of orvyn-studio (`tag = "v0.8.0"` in its Cargo.toml).
 - **vyn-desktop** bundles reel, orvyn-studio, orvyn-worlds and the engine from their releases
   (`orvynNative` in its package.json), or from checkouts next to it (`pnpm build:native`).
 - The game templates live in orvyn-web; Vyn keeps a copy (`static/templates.json`) refreshed
@@ -172,7 +172,7 @@ gh repo create OrvynOS/Infra --private --source ../orvyn-infra --push
 ```
 
 Then tag the libraries the others pin:
-`orvyn-engine`, `orvyn-reel` and then `orvyn-core` at `v0.7.0` (orvyn-engine's tag
+`orvyn-engine`, `orvyn-reel` and then `orvyn-core` at `v0.8.0` (orvyn-engine's tag
 builds its release). Then run `pnpm install` in each Node repository and commit its
 `pnpm-lock.yaml`, and `cargo generate-lockfile` in each Rust repository with git dependencies
 (orvyn-core, orvyn-api, orvyn-agent, orvyn-studio) and commit its `Cargo.lock`. The
