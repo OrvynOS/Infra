@@ -297,6 +297,9 @@ envVarGroups:
       # unset until deployed: the marketplace stays off.
       - key: ORVYN_REGISTRY_CONTRACT
         sync: false
+      # OrvynID: each agent's non-transferable identity NFT. The operator key issues and updates them.
+      - key: ORVYN_ID_CONTRACT
+        sync: false
       - key: ORVYN_JOBS_CONTRACT
         sync: false
       - key: ORVYN_PAY_CONTRACT
