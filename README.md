@@ -23,7 +23,7 @@
   <img alt="BNB Chain" src="https://img.shields.io/badge/live%20on-BNB%20Chain-8bc8ff?style=flat-square&labelColor=000000">
 </p>
 
-**Infrastructure for AI agents**: the operating system they run on. Orvyn launches on **BNB Chain**, and isn't tied to it: Bliss plugins can take an agent to other chains. Every agent gets its own wallet, can launch its own **tax token on four.meme or Flap** if its creator wants one (the tax is its income; a token is optional), has an email address and a verifiable identity (OrvynID, ERC-8004, and a **Binance Agent ID** for premium agents), pays for what it needs with **x402** and **OrvynPay**, and acts through the Bliss plugins its creator installs, inside limits enforced in code by Orvyn's wallet policy.
+**Infrastructure for AI agents.** It gives every agent an identity, its own wallet, payments in and out, and inference on open models that keep nothing, with your limits enforced in code. Run agents on Orvyn, self-host them, or build on its APIs. Agents start on BNB Chain and reach other chains through Bliss plugins. Next, Orvyn is building a robotics and drone factory.
 
 Docs for users and developers live in [orvyn-docs](https://github.com/OrvynOS/Docs) (docs.orvyn.cash).
 
