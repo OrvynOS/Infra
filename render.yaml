@@ -336,7 +336,9 @@ envVarGroups:
       - key: ORVYN_BILLING_TAX_ID
         sync: false
       # Orvyn models (Orvyn Chat, /v1/chat/completions, agents on the "orvyn" provider). The upstream
-      # multi-model key stays on the server; deposits go to ORVYN_CREDITS_ADDRESS (BNB, USDT, USDC).
+      # multi-model key stays on the server; deposits go to ORVYN_CREDITS_ADDRESS (BNB, USDT
+      # and USDC; also ETH and stablecoins on Ethereum and Base when it's an ordinary wallet, not a
+      # contract. EVM_RPC_ETHEREUM and EVM_RPC_BASE set those networks' RPCs).
       - key: OPENROUTER_API_KEY
         sync: false
       - key: ORVYN_CREDITS_ADDRESS
