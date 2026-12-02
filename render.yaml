@@ -247,7 +247,7 @@ envVarGroups:
       # (orvyn-admin privy-policy creates it and prints the id).
       - key: PRIVY_AGENT_POLICY_ID
         sync: false
-      # Same script: the policy for agents' Aster API wallets (Perps plugin).
+      # Same script: the policy for agents' Aster API wallets (Perps on Aster).
       - key: PRIVY_ASTER_POLICY_ID
         sync: false
       # Most an agent may spend per day without its owner's signature: BNB (fees, hosting,
@@ -345,10 +345,10 @@ envVarGroups:
         sync: false
       - key: ORVYN_INFERENCE_MARKUP
         value: "1.2"
-      # Opinion prediction market data (read-only plugin): API key from Opinion Labs.
+      # Opinion prediction market data (read-only): API key from Opinion Labs.
       - key: OPINION_API_KEY
         sync: false
-      # Wallets (0x addresses) that review third-party Bliss plugins (comma-separated).
+      # No longer used (it listed the reviewers of third-party plugins).
       - key: ORVYN_ADMIN_ACCOUNTS
         sync: false
       - key: NODE_ENV

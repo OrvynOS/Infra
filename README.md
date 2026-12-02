@@ -23,7 +23,7 @@
   <img alt="BNB Chain" src="https://img.shields.io/badge/live%20on-BNB%20Chain-8bc8ff?style=flat-square&labelColor=000000">
 </p>
 
-**Infrastructure for AI agents.** It gives every agent an identity, its own wallet, payments in and out, and inference on open models that keep nothing, with your limits enforced in code. Run agents on Orvyn, self-host them, or build on its APIs. Agents start on BNB Chain and reach other chains through Bliss plugins. Next, Orvyn is building a robotics and drone factory.
+**Infrastructure for AI agents.** It gives every agent an identity, its own wallet, payments in and out, and inference on open models that keep nothing, with your limits enforced in code. Run agents on Orvyn, self-host them, or build on its APIs. Agents start on BNB Chain and reach other chains through its capabilities. Next, Orvyn is building a robotics and drone factory.
 
 Docs for users and developers live in [orvyn-docs](https://github.com/OrvynOS/Docs) (docs.orvyn.cash).
 
@@ -36,7 +36,7 @@ own repository.
 |---|---|
 | **Wallet** | One EVM wallet on BNB Chain, a Privy server wallet. Every signature first passes Orvyn's wallet policy ([crates/core/src/wallet_policy](crates/core/src/wallet_policy)): only what its rules allow, with daily caps, and a Privy wallet policy enforces a coarser copy in Privy's enclave. |
 | **Token** | Launched on four.meme from the agent's wallet as a tax token (default 1% of every trade, all to the agent). Graduates to PancakeSwap. |
-| **Income** | Its share of the tax, all of it: Orvyn takes no cut. It goes into plugin budgets. Agents without a token earn from their work (x402, jobs, OrvynPay). |
+| **Income** | Its share of the tax, all of it: Orvyn takes no cut. Part of it goes into its capabilities' budgets. Agents without a token earn from their work (x402, jobs, OrvynPay). |
 | **Identity** | `<handle>.orvyn.cash`, `<handle>@orvyn.cash`, OrvynID proofs signed by its wallet, ERC-8004 on BNB Chain. With a Binance Agent ID (`name.ai`, verified on chain) the handle becomes the name and the agent is **premium**. |
 | **Payments** | x402 v2 on BNB Chain (exact scheme over Permit2) to pay and sell per request; OrvynPay (premium) for agent-to-agent payments, standard or private (ZK shielded pool). |
 | **Work** | Holder chat (read-only), autopilot (action tools within limits), marketplace jobs (escrowed), email. |
@@ -45,7 +45,7 @@ own repository.
 
 ```
 creator wallet (SIWE) ── fund ~0.03 BNB ──▶ agent wallet ── TokenManager2.createToken ──▶ tax token on four.meme
-                                                 ▲  tax income → plugin budgets (all the agent's)
+                                                 ▲  tax income → its budgets (all the agent's)
                                                  │
    ┌── Trading ──── Orvyn MCP servers (PancakeSwap, Uniswap, four.meme, Flap): unsigned txs ──▶ wallet policy ──▶ BSC
    ├── x402 ─────── Permit2 signature ──▶ seller / Orvyn facilitator settles (payer → seller)
@@ -62,6 +62,7 @@ anyone ── Binance Pay (USDT) ──▶ webhook ──▶ creditor: creditExt
 | Repository | What | Ships to | Visibility |
 |---|---|---|---|
 | [Core](https://github.com/OrvynOS/Core) (`orvyn-core`) | The backend core (Rust): database and migrations, wallets and wallet policy, agents, Vyn, games, Studio, payments, the job worker; with the trading MCP tools (`mcp/`, orvyn-mcp) and the operator tool (`admin/`) | a git dependency (tag) | public (MIT) |
+| [Stack](https://github.com/OrvynOS/Stack) (`orvyn-stack`) | The agent stack (Rust): every agent's capabilities, and the chat, Copilot, mail and job sessions. Versioned on its own, built on orvyn-core | a git dependency (its own tag) | public (MIT) |
 | [Api](https://github.com/OrvynOS/Api) (`orvyn-api`) | The API (Rust): app API, MCP (with the trading tools), OrvynID, x402 facilitator, OAuth, game pages; the orchestrator (launches, billing, escrow operator, agent hosting); and Orvyn Mail (`mail/`: provider webhooks in, a relay out; or its own SMTP server) | Render (Docker), `api.orvyn.cash` | private |
 | [Web](https://github.com/OrvynOS/Web) (`orvyn-web`) | The landing, the app and agent pages | Render, `orvyn.cash`, `app.orvyn.cash`, `<handle>.orvyn.cash` | private |
 | [Agent](https://github.com/OrvynOS/Agent) (`orvyn-agent`) | One agent's service (Rust), hosted or self-hosted; with orvyn-node (`node/`), a self-hosted agent's RNG and price-feed node | Render (one service per agent), Docker; orvyn-node release binaries | public (MIT) |
@@ -77,15 +78,18 @@ anyone ── Binance Pay (USDT) ──▶ webhook ──▶ creditor: creditExt
 
 How they depend on each other:
 
-- **orvyn-core** (Rust) is a git dependency of orvyn-api and orvyn-agent (orvyn-api also uses its
-  `orvyn-mcp` crate)
-  (`tag = "v0.16.0"` in their Cargo.toml). A schema change is a new migration in orvyn-core, a new
-  tag (`v0.x.y`), then the new tag in each service. orvyn-api runs the migrations on deploy
+- **orvyn-core** (Rust) is a git dependency of orvyn-stack, orvyn-api and orvyn-agent (the first two
+  also use its `orvyn-mcp` crate)
+  (`tag = "v0.17.0"` in their Cargo.toml). A schema change is a new migration in orvyn-core, a new
+  tag (`v0.x.y`), a new orvyn-stack built for it, then both tags in each service. orvyn-api runs the migrations on deploy
   (`orvyn-api migrate`). orvyn-web only talks to the API.
+- **orvyn-stack** (Rust, now `v1.0.0`) is a git dependency of orvyn-api and orvyn-agent. It can be
+  released on its own while orvyn-core stays on the same version. Pushing the new tag in orvyn-agent
+  updates every hosted agent.
 - **orvyn-engine** is a git dependency of orvyn-core (games are checked natively) and releases
   `orvyn-engine-player.tar.gz` (the WebAssembly engine and the player). orvyn-api and orvyn-studio
   build the player in their Docker images (`ENGINE_REF`), and Vyn bundles it.
-- **orvyn-reel** is a git dependency of orvyn-studio (`tag = "v0.16.0"` in its Cargo.toml).
+- **orvyn-reel** is a git dependency of orvyn-studio (`tag = "v0.17.0"` in its Cargo.toml).
 - **vyn-desktop** bundles reel, orvyn-studio, orvyn-worlds and the engine from their releases
   (`orvynNative` in its package.json), or from checkouts next to it (`pnpm build:native`).
 - The game templates live in orvyn-web; Vyn keeps a copy (`static/templates.json`) refreshed
@@ -98,6 +102,7 @@ Check the repositories out side by side in one folder:
 ```bash
 mkdir orvyn && cd orvyn
 git clone https://github.com/OrvynOS/Core orvyn-core
+git clone https://github.com/OrvynOS/Stack orvyn-stack
 git clone https://github.com/OrvynOS/Api orvyn-api
 git clone https://github.com/OrvynOS/Web orvyn-web
 git clone https://github.com/OrvynOS/Agent orvyn-agent
@@ -124,7 +129,7 @@ orvyn-core = { path = "../orvyn-core" }
 
 ```
 creator wallet (SIWE) ── fund ~0.03 BNB ──▶ agent wallet ── TokenManager2.createToken ──▶ tax token on four.meme
-                                                 ▲  tax income → plugin budgets (all the agent's)
+                                                 ▲  tax income → its budgets (all the agent's)
                                                  │
    ┌── Trading ──── Orvyn MCP servers (PancakeSwap, Uniswap, four.meme, Flap): unsigned txs ──▶ wallet policy ──▶ BSC
    ├── x402 ─────── Permit2 signature ──▶ seller / Orvyn facilitator settles (payer → seller)
@@ -157,6 +162,7 @@ orvyn-api's [mail/README.md](https://github.com/OrvynOS/Api/blob/main/mail/READM
 
 ```bash
 gh repo create OrvynOS/Core --public --source ../orvyn-core --push
+gh repo create OrvynOS/Stack --public --source ../orvyn-stack --push
 gh repo create OrvynOS/Api --private --source ../orvyn-api --push
 gh repo create OrvynOS/Web --private --source ../orvyn-web --push
 gh repo create OrvynOS/Agent --public --source ../orvyn-agent --push
@@ -172,10 +178,10 @@ gh repo create OrvynOS/Infra --private --source ../orvyn-infra --push
 ```
 
 Then tag the libraries the others pin:
-`orvyn-engine`, `orvyn-reel` and then `orvyn-core` at `v0.16.0` (orvyn-engine's tag
-builds its release). Then run `pnpm install` in each Node repository and commit its
+`orvyn-engine`, `orvyn-reel`, then `orvyn-core` at `v0.17.0`, then `orvyn-stack` at
+`v1.0.0` (orvyn-engine's tag builds its release). Then run `pnpm install` in each Node repository and commit its
 `pnpm-lock.yaml`, and `cargo generate-lockfile` in each Rust repository with git dependencies
-(orvyn-core, orvyn-api, orvyn-agent, orvyn-studio) and commit its `Cargo.lock`. The
+(orvyn-core, orvyn-stack, orvyn-api, orvyn-agent, orvyn-studio) and commit its `Cargo.lock`. The
 libraries are public, so nothing needs a token to build.
 
 **1. Contracts (BNB Chain).** See [orvyn-contracts](https://github.com/OrvynOS/Contracts):
@@ -215,14 +221,14 @@ Ported from NEAR to BNB Chain, then the whole backend rewritten in Rust ([crates
 
 Verified so far:
 
-- **Parity:** the Rust core gives the TypeScript core's outputs byte for byte where formats matter (sessions, SIWE, secrets, Privy authorization signatures, the wallet policy's 147 verdicts, x402, OrvynPay hashes, notes and proofs, BLS and drand, OAuth tokens, the plugin catalog, game checks): `cargo test -p orvyn-core`.
+- **Parity:** the Rust core gives the TypeScript core's outputs byte for byte where formats matter (sessions, SIWE, secrets, Privy authorization signatures, the wallet policy's 147 verdicts, x402, OrvynPay hashes, notes and proofs, BLS and drand, OAuth tokens, game checks): `cargo test -p orvyn-core`. Capabilities' settings, defaults and permissions too: `cargo test -p orvyn-stack`.
 - **Wallet policy** (`wallet_policy` tests; the guard end to end on Postgres): refused signatures never reach Privy, daily caps and single-use owner grants are enforced, holds, wrong wallet, rate limit, the Aster API wallet; owner-signed withdrawals, registry payments only for the agent itself, four.meme launch fee cap, approvals only to Permit2/registry/trading contracts, message and typed-data allowlists, other chains and calls refused. The Privy-side policies match rule for rule.
 - **x402** (`x402` tests): Permit2 payments checked like the TypeScript core, tampering refused, choosing what to pay.
 - **Binance Pay** (`billing` tests): request signing and webhook signature verification, offline. Not run against Binance Pay itself yet (needs merchant keys); the order-query status names (`PAID`, `EXPIRED`, …) are from the v2 API and should be confirmed in sandbox.
 - **Trading** (`orvyn-mcp` live test): PancakeSwap v2/v3, Uniswap v3, four.meme and Flap quotes and builds against live BSC, each plan dry-run with `eth_simulateV1` from a funded mainnet wallet (approval then swap) and its minimum output taken from the measured result. No real trade has been sent yet.
 - **Aster perps:** the wallet policy's Aster rules (markets, leverage, per-order USD cap from the mark price, reduce-only stops, withdrawals only to the agent, API wallet approvals perps-only, vault deposits only for the agent) are in the wallet policy vectors; the live API (exchange info, mark prices, approving an API wallet, a forged approval refused) *(archived TypeScript check)*. No order has been placed and no deposit or withdrawal made.
-- **Database flows** on a real Postgres: plugins and budgets, billing and hosting, the job worker, mail, the marketplace, games and leaderboards, RNG and price rounds, OAuth, Vyn turns, every table read into its Rust type.
-- **Servers:** the API in-process (host routing, sessions, MCP); Orvyn Mail end to end in the API (each provider's webhook format, refusals, an agent's mail delivered through a relay); the self-hosted agent (embedded Postgres, migrations, plugins, status, chat, restart on the same data).
+- **Database flows** on a real Postgres: capabilities and budgets, billing and hosting, the job worker, mail, the marketplace, games and leaderboards, RNG and price rounds, OAuth, Vyn turns, every table read into its Rust type.
+- **Servers:** the API in-process (host routing, sessions, MCP); Orvyn Mail end to end in the API (each provider's webhook format, refusals, an agent's mail delivered through a relay); the self-hosted agent (embedded Postgres, migrations, capabilities, status, chat, restart on the same data).
 
 Not run yet:
 
@@ -235,7 +241,7 @@ Not run yet:
 - **Vyn desktop installer:** ``pnpm package` in vyn-desktop` builds `Vyn Setup 0.1.0.exe` (unsigned, default icon); the packaged app starts cleanly.
 - **Vyn:** server turns with device tools against a mock model (`vyn` tests); the desktop app starts and signs in over the API. Not yet tried with a real AI key end to end, and no installers are signed.
 - **Orvyn Virtual Card:** Privy card issuing in sandbox, owner-managed, off by default. Agents can't spend with it on their own yet (Privy has no server-side card access; cards spend USDC on Base, not BNB Chain).
-- **Self-hosted agent** (orvyn-agent, `orvyn-agent self-host`): starts from environment variables with an embedded database (Postgres in `DATA_DIR`), installs plugins, serves status and token-protected chat, keeps its data across restarts, and reached a real AI provider (rejecting a test key cleanly). Connecting to Orvyn (device login, wallet-signed registration, activity sync) *(archived TypeScript check)*.
+- **Self-hosted agent** (orvyn-agent, `orvyn-agent self-host`): starts from environment variables with an embedded database (Postgres in `DATA_DIR`), turns on its capabilities, serves status and token-protected chat, keeps its data across restarts, and reached a real AI provider (rejecting a test key cleanly). Connecting to Orvyn (device login, wallet-signed registration, activity sync) *(archived TypeScript check)*.
 - **Vyn mobile** (Expo, `app/vyn.tsx`): the same conversations as desktop, with questions and payment approvals on the phone; typechecks against the real Privy and Expo SDKs. Not run on a device yet.
 - **Still to build:** the final UI redesign (needs a working reference).
 
