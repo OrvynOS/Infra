@@ -145,6 +145,25 @@ services:
       - fromGroup: orvyn-privy
       - fromGroup: orvyn-shared
 
+  # The Aster relay (orvyn-api aster-relay): Aster restricts some regions, the US among them, so
+  # Orvyn's Aster traffic (perps orders, approvals, account reads, user data streams) goes through
+  # this small service in Singapore. It holds no keys and signs nothing; requests arrive signed by
+  # the API (behind the wallet policy). Only callers with ASTER_RELAY_SECRET are served.
+  - type: web
+    name: orvyn-aster-relay
+    runtime: docker
+    dockerfilePath: ./crates/api/Dockerfile
+    dockerContext: .
+    plan: 0.5c-512mb
+    region: singapore
+    numInstances: 1
+    dockerCommand: orvyn-api aster-relay
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      - key: ASTER_RELAY_SECRET
+        sync: false
+
   # Orvyn Worlds (orvyn-worlds) at worlds.orvyn.cash: streams dream worlds to players over a
   # WebSocket. This service runs the built-in Orvyn Dream on CPU, on the smallest paid instance
   # (about $7/month: one world at a time). GPU world models (YUME, HY-WorldPlay) need a GPU host
@@ -249,6 +268,11 @@ envVarGroups:
         sync: false
       # Same script: the policy for agents' Aster API wallets (Perps on Aster).
       - key: PRIVY_ASTER_POLICY_ID
+        sync: false
+      # Aster through the relay in Singapore (orvyn-aster-relay): its URL, and the secret it checks.
+      - key: ASTER_API_URL
+        value: https://orvyn-aster-relay.onrender.com
+      - key: ASTER_RELAY_SECRET
         sync: false
       # Most an agent may spend per day without its owner's signature: BNB (fees, hosting,
       # launches) and stablecoins (hosting) in USD, x402 payments in USD, and trading. Owner-signed
