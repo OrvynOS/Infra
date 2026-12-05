@@ -23,7 +23,7 @@
   <img alt="BNB Chain" src="https://img.shields.io/badge/live%20on-BNB%20Chain-8bc8ff?style=flat-square&labelColor=000000">
 </p>
 
-**Infrastructure for AI agents.** It gives every agent an identity, its own wallet, payments in and out, and inference on open models that keep nothing, with your limits enforced in code. Run agents on Orvyn, self-host them, or build on its APIs. Agents start on BNB Chain and reach other chains through its capabilities. Next, Orvyn is building a robotics and drone factory.
+**Economic infrastructure for AI agents, humans and robotics.** It gives every agent an identity, its own wallet, payments in and out, and inference on open models that keep nothing, with your limits enforced in code. Run agents on Orvyn, self-host them, or build on its APIs. Agents start on BNB Chain and reach other chains through its capabilities. Next, Orvyn is building a robotics and drone factory.
 
 Docs for users and developers live in [orvyn-docs](https://github.com/OrvynOS/Docs) (docs.orvyn.cash).
 
@@ -83,7 +83,7 @@ How they depend on each other:
   (`tag = "v0.27.0"` in their Cargo.toml). A schema change is a new migration in orvyn-core, a new
   tag (`v0.x.y`), a new orvyn-stack built for it, then both tags in each service. orvyn-api runs the migrations on deploy
   (`orvyn-api migrate`). orvyn-web only talks to the API.
-- **orvyn-stack** (Rust, now `v1.10.0`) is a git dependency of orvyn-api and orvyn-agent. It can be
+- **orvyn-stack** (Rust, now `v1.10.1`) is a git dependency of orvyn-api and orvyn-agent. It can be
   released on its own while orvyn-core stays on the same version. Pushing the new tag in orvyn-agent
   updates every hosted agent.
 - **orvyn-engine** is a git dependency of orvyn-core (games are checked natively) and releases
@@ -179,7 +179,7 @@ gh repo create OrvynOS/Infra --private --source ../orvyn-infra --push
 
 Then tag the libraries the others pin:
 `orvyn-engine`, `orvyn-reel`, then `orvyn-core` at `v0.27.0`, then `orvyn-stack` at
-`v1.10.0` (orvyn-engine's tag builds its release). Then run `pnpm install` in each Node repository and commit its
+`v1.10.1` (orvyn-engine's tag builds its release). Then run `pnpm install` in each Node repository and commit its
 `pnpm-lock.yaml`, and `cargo generate-lockfile` in each Rust repository with git dependencies
 (orvyn-core, orvyn-stack, orvyn-api, orvyn-agent, orvyn-studio) and commit its `Cargo.lock`. The
 libraries are public, so nothing needs a token to build.
